@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'sitemap.xml'
       - 'column/*.html'
       - 'd1bf40c49d9fc363565e7d6321acf611.txt'
 permissions:
