@@ -26,6 +26,11 @@ def main():
     changed = set(subprocess.check_output(["git","diff","--name-only","--diff-filter=AM",before,after],text=True).splitlines())
     root = ET.parse("sitemap.xml").getroot()
     urls = [n.text for n in root.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+    previous_urls = set()
+    if "sitemap.xml" in changed:
+        prior = subprocess.check_output(["git","show",before+":sitemap.xml"])
+        prior_root = ET.fromstring(prior)
+        previous_urls = {n.text for n in prior_root.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
     selected = {}
     for url in urls:
         if not url or not url.startswith(BASE+"/"):
@@ -36,7 +41,7 @@ def main():
         file = "index.html" if p.path == "/" else p.path.lstrip("/")
         if file != "index.html" and not re.fullmatch(r"column/[a-z0-9-]+\.html",file):
             continue
-        if Path(file).is_file() and (file in changed or KEY_FILE in changed):
+        if Path(file).is_file() and (file in changed or KEY_FILE in changed or ("sitemap.xml" in changed and url not in previous_urls)):
             selected[url] = Path(file).read_bytes()
     if not selected:
         print("INDEXNOW_NO_CHANGED_URLS")
