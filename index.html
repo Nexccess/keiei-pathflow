@@ -388,6 +388,7 @@ nav.scrolled {
 .fade-up { opacity:0; transform:translateY(18px); transition:opacity 0.65s ease, transform 0.65s ease; }
 .fade-up.visible { opacity:1; transform:translateY(0); }
 </style>
+<script src="/project-c-attribution.js"></script>
 </head>
 <body>
 
@@ -892,7 +893,7 @@ try {
 function ampTrack(event, props) {
   try {
     if (typeof window.amplitude !== 'undefined') {
-      window.amplitude.track(event, props);
+      window.amplitude.track(event, Object.assign({}, props, window.projectCAttribution || {}));
     }
   } catch(e) {}
 }
